@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Bahasa: Melestarikan Pantun</title>
+    <style>
+        :root {
+            --navy: #1a365d;
+            --blue-main: #2b6cb0;
+            --blue-light: #ebf8ff;
+            --white: #ffffff;
+            --gray: #f7fafc;
+            --success: #48bb78;
+            --error: #f56565;
+            --accent: #ed8936;
+            --shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--gray); color: var(--navy); overflow-x: hidden; }
+
+        /* Navigation */
+        header {
+            background: var(--navy);
+            color: white;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+        nav { display: flex; gap: 5px; overflow-x: auto; }
+        nav button {
+            background: transparent; border: none; color: white;
+            padding: 8px 15px; cursor: pointer; border-radius: 20px;
+            white-space: nowrap; transition: 0.3s; font-weight: 500;
+        }
+        nav button.active { background: var(--blue-main); }
+
+        /* Container */
+        .container { max-width: 900px; margin: 20px auto; padding: 0 15px; min-height: 80vh; }
+        section { display: none; animation: fadeIn 0.4s ease; }
+        section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: white; border-radius: 15px; padding: 25px; box-shadow: var(--shadow); margin-bottom: 20px; }
+
+        /* Progress Bar */
+        .prog-wrapper { margin: 15px 0; background: #e2e8f0; border-radius: 10px; height: 12px; }
+        #prog-fill { background: var(--success); height: 100%; width: 0%; border-radius: 10px; transition: 0.5s; }
+
+        /* Quiz UI */
+        .quiz-box { text-align: center; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .btn-opt { padding: 15px; border: 2px solid var(--blue-light); border-radius: 10px; cursor: pointer; background: white; font-weight: bold; transition: 0.2s; }
+        .btn-opt:hover { border-color: var(--blue-main); background: var(--blue-light); }
+        .btn-next { background: var(--accent); color: white; border: none; padding: 12px 30px; border-radius: 25px; cursor: pointer; margin-top: 20px; display: none; font-weight: bold; }
+
+        /* Drag & Drop Responsif */
+        .drag-area { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+        .drop-zone { border: 2px dashed var(--blue-main); min-height: 80px; border-radius: 10px; padding: 10px; background: var(--blue-light); display: flex; flex-direction: column; gap: 8px; }
+        .drag-item { background: white; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e0; cursor: move; box-shadow: 2px 2px 5px rgba(0,0,0,0.05); user-select: none; }
+        
+        /* Sertifikat */
+        .certificate { 
+            border: 10px double var(--navy); padding: 40px; text-align: center; background: #fff; 
+            background-image: radial-gradient(circle, #f0f4f8 1px, transparent 1px); background-size: 20px 20px;
+        }
+        .score-circle { width: 100px; height: 100px; border-radius: 50%; background: var(--navy); color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 20px auto; font-weight: bold; border: 5px solid var(--accent); }
+
+        /* Utility */
+        .hidden { display: none; }
+        .success { color: var(--success); }
+        .error { color: var(--error); }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            header { flex-direction: column; padding: 10px; }
+            .options-grid { grid-template-columns: 1fr; }
+            .certificate { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="font-weight: bold; font-size: 1.1rem; margin-bottom: 5px;">🏛️ PETUALANGAN PANTUN</div>
+    <nav id="top-nav">
+        <button onclick="showSection('beranda')" class="active">Beranda</button>
+        <button onclick="showSection('materi')">Materi</button>
+        <button onclick="showSection('latihan')">Latihan</button>
+        <button onclick="showSection('refleksi')">Refleksi</button>
+        <button onclick="showSection('pengembang')">Pengembang</button>
+    </nav>
+</header>
+
+<div class="container">
+    
+    <section id="beranda" class="active">
+        <div class="card" style="text-align: center; background: linear-gradient(135deg, var(--navy), var(--blue-main)); color: white;">
+            <h1>Selamat Datang, Pujangga!</h1>
+            <p>Mari lestarikan sastra Indonesia melalui Pantun.</p>
+            <div style="margin-top: 20px;">
+                <input type="text" id="inputNama" placeholder="Masukkan Namamu..." style="padding: 10px; border-radius: 5px; border: none; width: 200px;">
+                <button onclick="simpanNama()" style="padding: 10px 20px; border-radius: 5px; border: none; background: var(--accent); color: white; cursor: pointer; font-weight: bold;">Mulai</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Kemajuan Belajar: <span id="txt-prog">0%</span></h3>
+            <div class="prog-wrapper"><div id="prog-fill"></div></div>
+        </div>
+    </section>
+
+    <section id="materi">
+        <div class="card">
+            <h2>Mengenal Pantun</h2>
+            <p>Pantun adalah puisi lama dengan rima <strong>a-b-a-b</strong>. Terdiri dari <strong>Sampiran</strong> (pengantar) dan <strong>Isi</strong> (pesan utama).</p>
+        </div>
+        <div class="card">
+            <h3>Contoh Pantun Nasihat:</h3>
+            <p style="background: #f1f5f9; padding: 15px; border-radius: 10px; font-style: italic;">
+                Ayam berkokok di atas pagar, (Sampiran)<br>
+                Banyak orang pergi minum es. (Sampiran)<br>
+                Janganlah malas dalam belajar, (Isi)<br>
+                Supaya jadi anak yang sukses. (Isi)
+            </p>
+        </div>
+    </section>
+
+    <section id="latihan">
+        <div id="latihan-container">
+            <div id="quiz-bs" class="card quiz-box">
+                <h4 id="bs-title">Soal 1 dari 3</h4>
+                <p id="bs-question" style="font-size: 1.2rem; margin: 20px 0; font-weight: 500;"></p>
+                <div class="options-grid">
+                    <button class="btn-opt" onclick="jawabBS(true)">BENAR</button>
+                    <button class="btn-opt" onclick="jawabBS(false)">SALAH</button>
+                </div>
+                <p id="bs-feedback" style="margin-top: 15px; font-weight: bold;"></p>
+                <button id="btn-bs-next" class="btn-next" onclick="nextBS()">Lanjutkan &raquo;</button>
+            </div>
+
+            <div id="quiz-drag" class="card hidden">
+                <h3>Susunlah Pantun Ini!</h3>
+                <p>Seret baris ke kotak yang tepat.</p>
+                <div class="drag-area">
+                    <div id="pool" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)" style="border-style: solid; background: #f8fafc;">
+                        </div>
+                    <div class="drop-zone" id="zone-sampiran" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        <small>KOTAK SAMPIRAN</small>
+                    </div>
+                    <div class="drop-zone" id="zone-isi" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        <small>KOTAK ISI</small>
+                    </div>
+                </div>
+                <button id="btn-cek-drag" class="btn-next" style="display:block; width:100%;" onclick="cekDrag()">Periksa Susunan</button>
+            </div>
+
+            <div id="quiz-finish" class="card hidden">
+                <div class="certificate">
+                    <h2 style="color: var(--navy);">SERTIFIKAT KELULUSAN</h2>
+                    <p>Diberikan kepada:</p>
+                    <h1 id="cert-nama" style="text-transform: uppercase; margin: 10px 0; color: var(--accent);">SISWA TERPUJI</h1>
+                    <p>Telah menyelesaikan materi "Petualangan Pantun" dengan nilai:</p>
+                    <div class="score-circle" id="cert-skor">0</div>
+                    <p id="cert-msg"></p>
+                    <button class="btn-next" style="display:inline-block;" onclick="location.reload()">Ulangi Latihan</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="refleksi">
+        <div class="card">
+            <h2>Refleksi Diri</h2>
+            <p>Bagian mana yang paling kamu sukai?</p>
+            <textarea style="width: 100%; height: 100px; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid #ccc;" placeholder="Tulis pendapatmu..."></textarea>
+            <button class="btn-next" style="display:block;" onclick="alert('Terima kasih atas refleksinya!')">Simpan</button>
+        </div>
+    </section>
+
+    <section id="pengembang">
+        <div class="card" style="text-align:center;">
+            <h3>Wulan Widari Endah, S.Pd.</h3>
+            <p>SMPN 3 Cilegon, Banten</p>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    let namaUser = "Pujangga";
+    let skor = 0;
+    let currentBS = 0;
+    
+    const soalBS = [
+        { q: "Satu bait pantun terdiri dari enam baris.", a: false },
+        { q: "Baris pertama dan kedua disebut Sampiran.", a: true },
+        { q: "Rima pantun yang benar adalah a-b-a-b.", a: true }
+    ];
+
+    const soalDrag = [
+        { text: "Hancur badan dikandung tanah", type: "sampiran" },
+        { text: "Di balik gunung pulau angsa", type: "sampiran" },
+        { text: "Pulau Pandan jauh di tengah", type: "isi" },
+        { text: "Budi baik dikenang juga", type: "isi" }
+    ];
+
+    // Navigation
+    function showSection(id) {
+        document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('#top-nav button').forEach(b => b.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        updateProgress();
+    }
+
+    function simpanNama() {
+        const val = document.getElementById('inputNama').value;
+        if(val) {
+            namaUser = val;
+            alert("Halo " + namaUser + ", ayo mulai belajar!");
+            showSection('materi');
+        } else {
+            alert("Masukkan nama dulu ya!");
+        }
+    }
+
+    function updateProgress() {
+        const sections = ['beranda', 'materi', 'latihan', 'refleksi'];
+        const currentId = document.querySelector('section.active').id;
+        let index = sections.indexOf(currentId) + 1;
+        let p = (index / sections.length) * 100;
+        document.getElementById('prog-fill').style.width = p + "%";
+        document.getElementById('txt-prog').innerText = Math.round(p) + "%";
+    }
+
+    // Logic Benar Salah
+    function loadBS() {
+        if(currentBS < soalBS.length) {
+            document.getElementById('bs-title').innerText = `Soal ${currentBS + 1} dari ${soalBS.length}`;
+            document.getElementById('bs-question').innerText = soalBS[currentBS].q;
+            document.getElementById('bs-feedback').innerText = "";
+            document.getElementById('btn-bs-next').style.display = "none";
+        } else {
+            document.getElementById('quiz-bs').classList.add('hidden');
+            setupDrag();
+        }
+    }
+
+    function jawabBS(jawaban) {
+        const benar = soalBS[currentBS].a;
+        const fb = document.getElementById('bs-feedback');
+        if(jawaban === benar) {
+            fb.innerText = "✅ Hebat! Jawabanmu Benar.";
+            fb.className = "success";
+            skor += 20;
+        } else {
+            fb.innerText = "❌ Ups! Jawaban kurang tepat.";
+            fb.className = "error";
+        }
+        document.querySelectorAll('.btn-opt').forEach(b => b.style.pointerEvents = "none");
+        document.getElementById('btn-bs-next').style.display = "inline-block";
+    }
+
+    function nextBS() {
+        currentBS++;
+        document.querySelectorAll('.btn-opt').forEach(b => b.style.pointerEvents = "auto");
+        loadBS();
+    }
+
+    // Logic Drag and Drop
+    function setupDrag() {
+        document.getElementById('quiz-drag').classList.remove('hidden');
+        const pool = document.getElementById('pool');
+        soalDrag.sort(() => Math.random() - 0.5).forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = "drag-item";
+            div.innerText = item.text;
+            div.id = "drag-" + index;
+            div.draggable = true;
+            div.setAttribute('data-type', item.type);
+            div.ondragstart = (e) => e.dataTransfer.setData("text", e.target.id);
+            pool.appendChild(div);
+        });
+    }
+
+    function allowDrop(e) { e.preventDefault(); }
+    function drop(e) {
+        e.preventDefault();
+        const data = e.dataTransfer.getData("text");
+        const targetZone = e.target.closest('.drop-zone');
+        if(targetZone) targetZone.appendChild(document.getElementById(data));
+    }
+
+    function cekDrag() {
+        let benar = 0;
+        document.querySelectorAll('#zone-sampiran .drag-item').forEach(item => {
+            if(item.getAttribute('data-type') === 'sampiran') benar++;
+        });
+        document.querySelectorAll('#zone-isi .drag-item').forEach(item => {
+            if(item.getAttribute('data-type') === 'isi') benar++;
+        });
+
+        if(benar === 4) {
+            skor += 40;
+            alert("Susunan Pantun Sempurna!");
+            showFinish();
+        } else {
+            alert("Masih ada yang tertukar. Ayo coba lagi!");
+        }
+    }
+
+    function showFinish() {
+        document.getElementById('quiz-drag').classList.add('hidden');
+        document.getElementById('quiz-finish').classList.remove('hidden');
+        document.getElementById('cert-nama').innerText = namaUser;
+        document.getElementById('cert-skor').innerText = skor;
+        document.getElementById('cert-msg').innerText = skor >= 70 ? "Kamu Luar Biasa! Teruskan prestasimu." : "Bagus! Teruslah berlatih agar makin ahli.";
+    }
+
+    // Init
+    loadBS();
+</script>
+
+</body>
+</html>
